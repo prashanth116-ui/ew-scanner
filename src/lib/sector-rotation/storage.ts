@@ -7,6 +7,15 @@ import type { SectorRotationResult } from "./types";
 
 const STORAGE_KEY = "quantradar-sector-rotation";
 const TTL = 4 * 60 * 60 * 1000; // 4 hours
+
+/**
+ * Exported for the pages that only READ this cache and never fetch it (the
+ * sector-rotation panels on /, /prerun and /squeeze). `savedAt` sits at the top
+ * level of the stored entry, so `getCacheAge()` reads it and `StalenessLabel`
+ * can show the age against the same TTL this module enforces.
+ */
+export const SECTOR_ROTATION_CACHE_KEY = STORAGE_KEY;
+export const SECTOR_ROTATION_TTL_MS = TTL;
 const SCHEMA_VERSION = 9; // Bump when SectorRotationResult shape changes (9 = leadershipBasketScores)
 
 interface CachedRotation {

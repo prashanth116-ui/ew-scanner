@@ -730,3 +730,79 @@ export const ENTRY_SCREEN = {
   /** Validated holding period, in trading days */
   HOLD_DAYS: 20,
 } as const;
+
+/**
+ * Top-down relative-strength screen (`src/lib/topdown/`).
+ *
+ * Six conditions, all required: sector > SPY, industry > sector, stock > industry,
+ * a setup (breakout / reclaim / coil), volume AND relative strength expanding, and a
+ * clean risk level. See `src/lib/topdown/screen.ts` for why each is shaped as it is.
+ *
+ * ⚠️ NOT CALIBRATED. Every number below is a stated starting point, not a fitted one —
+ * no forward-return study stands behind this screen yet. Do not read a pass as an edge,
+ * and do not tune these against a backtest without recording the run, the way
+ * ENTRY_SCREEN's numbers are tied to `scripts/rotation-backtest/`.
+ */
+export const TOP_DOWN = {
+  /** Relative return over this many bars must be positive at every rung. */
+  REL_LOOKBACK: 20,
+  /** Second, slower relative-return lookback, reported but not gated. */
+  REL_LOOKBACK_SLOW: 63,
+  /** The RS ratio must sit above its own SMA of this period — outperforming AND trending. */
+  RS_SMA_PERIOD: 20,
+  /** Minimum relative return, in percentage points, at every rung. */
+  MIN_REL_RETURN: 0,
+
+  /** Setup — near breakout: within this % of the highest high of BREAKOUT_LOOKBACK bars. */
+  BREAKOUT_PROXIMITY_PCT: 3.0,
+  BREAKOUT_LOOKBACK: 50,
+  /** Setup — reclaim: price closed back above its 50d SMA within this many bars, and holds. */
+  RECLAIM_LOOKBACK: 10,
+  /** Setup — coil: ATR(5)/ATR(20) below this counts as contracting volatility. */
+  ATR_CONTRACTION_RATIO: 0.85,
+  /** Setup — coil: high-to-low range of the last COIL_LOOKBACK bars, as % of price. */
+  TIGHT_RANGE_PCT: 8.0,
+  COIL_LOOKBACK: 10,
+
+  /**
+   * Expansion — minimum ratio of 5-day average volume to 50-day average volume.
+   *
+   * A LEVEL, not a slope. Gating on the slope of relative volume rejected 33 of 34 names on
+   * the 2026-09-23 semiconductor board, including INTC on the session after it cleared its
+   * base on 1.75x volume: the slope measures whether volume is still accelerating, which is
+   * false on nearly every bar after the event. See `readExpansion`.
+   */
+  MIN_VOL_EXPANSION: 1.0,
+  /** Expansion — bars used for the RS-line slope. */
+  RS_SLOPE_BARS: 5,
+  /**
+   * Expansion — minimum RS-line slope, in % of the ratio level per bar.
+   *
+   * NOT the rotation tracker's `rsAccel`. That formula differences a 5-bar cumulative
+   * relative gain against a 20-bar one and comes out NEGATIVE for steady outperformers and
+   * POSITIVE for names stalling while their industry runs; see `readExpansion`.
+   */
+  MIN_RS_SLOPE: 0,
+
+  /**
+   * Risk — stop is the recent swing low; distance to it may not exceed this many ATRs.
+   *
+   * In ATRs rather than percent because the screen selects FOR volatility at MIN_ATR_PCT and
+   * a flat percentage then means a different trade at each volatility: 8% is 1.3 ATR on a
+   * 6%-ATR name (inside the noise) and 3.4 ATR on a 2.4%-ATR one.
+   */
+  MAX_RISK_ATR: 3.0,
+  /** Risk — absolute ceiling on stop distance, so 3 ATR on a 10%-ATR name is still refused. */
+  MAX_RISK_PCT: 12.0,
+  /** Risk — below this ATR% a swing does not clear its own slippage (same bar as ENTRY_SCREEN). */
+  MIN_ATR_PCT: 3.0,
+  /** Risk — price this many ATRs above its 20d SMA is a chase, not an entry. */
+  MAX_ATR_ABOVE_SMA20: 3.0,
+  /** Swing-low detection: bars either side of the pivot. */
+  SWING_PIVOT_BARS: 2,
+  /** Swing-low detection window, in bars back from the last close. */
+  SWING_LOOKBACK: 40,
+
+  /** Bars of daily history required before a stock is screenable at all. */
+  MIN_BARS: 70,
+} as const;

@@ -51,6 +51,23 @@ describe("canonical sector assignment", () => {
     expect(getSectorETFForSymbol("MSFT")).toBe("IGV");
     expect(getSectorETFForSymbol("GOOGL")).toBe("XLC");
   });
+
+  it("files each name under the GICS sector it is actually in", () => {
+    // Corrected 2026-09-24 against the S&P 500 GICS table. Each of these was in a
+    // defensible basket with the wrong root, so the `sector` column on every scanner row
+    // and the rung-1 comparison in the top-down screen disagreed with GICS.
+    expect(getSectorETFForSymbol("TGT")).toBe("XLP"); // Consumer Staples Merchandise Retail, not XRT's root
+    expect(getSectorETFForSymbol("ALLE")).toBe("XLI"); // Building Products, not XHB's root
+    expect(getSectorETFForSymbol("MAS")).toBe("XLI"); // Building Products, not XHB's root
+    expect(getSectorETFForSymbol("TDY")).toBe("XLK"); // Electronic Equipment & Instruments, not Industrials
+    expect(getSectorETFForSymbol("CSCO")).toBe("XLK"); // Communications Equipment, not Software
+    expect(getSectorETFForSymbol("CDNS")).toBe("IGV"); // EDA is Software, not a semiconductor
+    expect(getSectorETFForSymbol("SNPS")).toBe("IGV");
+    // DG and DLTR are the precedent the first three follow: listed in the select-industry
+    // basket that really holds them, pinned to their GICS root.
+    expect(getSectorETFForSymbol("DG")).toBe("XLP");
+    expect(getSectorETFForSymbol("DLTR")).toBe("XLP");
+  });
 });
 
 describe("breadth viability", () => {

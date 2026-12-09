@@ -64,7 +64,7 @@ import { ProgressBar } from "@/components/progress-bar";
 import { loadFromCache, saveToCache } from "@/lib/scan-cache";
 import { StalenessLabel } from "@/components/staleness-label";
 import { HitRateDashboard } from "@/components/hit-rate-dashboard";
-import { loadSectorRotation } from "@/lib/sector-rotation/storage";
+import { loadSectorRotation, SECTOR_ROTATION_CACHE_KEY, SECTOR_ROTATION_TTL_MS } from "@/lib/sector-rotation/storage";
 import type { RRGQuadrant } from "@/lib/sector-rotation/types";
 import { buildSectorQuadrantMap, RRG_QUADRANTS, type SectorQuadrantMap } from "@/lib/sector-quadrant-map";
 import { getSectorForTicker } from "@/data/prerun-universe";
@@ -1499,7 +1499,12 @@ function EWScannerPage() {
               onClick={() => toggleSection("sector-rotation")}
               className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium uppercase tracking-wider text-[#a0a0a0]"
             >
-              <span>Sector Rotation</span>
+              <span className="flex items-center gap-2">
+                Sector Rotation
+                {/* Read-only cache: this page never fetches /api/sector-rotation,
+                    so without the age a 4h-old quadrant looks identical to a fresh one. */}
+                <StalenessLabel cacheKey={SECTOR_ROTATION_CACHE_KEY} ttlMs={SECTOR_ROTATION_TTL_MS} />
+              </span>
               <ChevronRight className={`h-3.5 w-3.5 transition-transform ${collapsed.has("sector-rotation") ? "" : "rotate-90"}`} />
             </button>
             {!collapsed.has("sector-rotation") && (

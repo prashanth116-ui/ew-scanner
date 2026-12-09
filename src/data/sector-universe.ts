@@ -30,7 +30,6 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "ASML", name: "ASML Holding" },
       { symbol: "ASX", name: "ASE Technology" },
       { symbol: "AVGO", name: "Broadcom" },
-      { symbol: "CDNS", name: "Cadence Design" },
       { symbol: "COHR", name: "Coherent" },
       { symbol: "CRDO", name: "Credo Technology" },
       { symbol: "ENTG", name: "Entegris" },
@@ -51,7 +50,6 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "QCOM", name: "Qualcomm" },
       { symbol: "QRVO", name: "Qorvo" },
       { symbol: "SNDK", name: "Sandisk" },
-      { symbol: "SNPS", name: "Synopsys" },
       { symbol: "STM", name: "STMicroelectronics" },
       { symbol: "SWKS", name: "Skyworks Solutions" },
       { symbol: "TER", name: "Teradyne" },
@@ -67,15 +65,14 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
     description: "Enterprise SaaS, cybersecurity, dev tools, IT services",
     category: "gics_sector",
     stocks: [
-      { symbol: "AAPL", name: "Apple" },
       { symbol: "ACN", name: "Accenture" },
       { symbol: "ADBE", name: "Adobe" },
       { symbol: "ADP", name: "ADP" },
       { symbol: "ADSK", name: "Autodesk" },
       { symbol: "AKAM", name: "Akamai Technologies" },
+      { symbol: "CDNS", name: "Cadence Design" },
       { symbol: "CRM", name: "Salesforce" },
       { symbol: "CRWD", name: "CrowdStrike" },
-      { symbol: "CSCO", name: "Cisco" },
       { symbol: "CTSH", name: "Cognizant" },
       { symbol: "CWAN", name: "Clearwater Analytics" },
       { symbol: "DDOG", name: "Datadog" },
@@ -112,6 +109,7 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "SAP", name: "SAP" },
       { symbol: "SHOP", name: "Shopify" },
       { symbol: "SNOW", name: "Snowflake" },
+      { symbol: "SNPS", name: "Synopsys" },
       { symbol: "TEAM", name: "Atlassian" },
       { symbol: "TOST", name: "Toast" },
       { symbol: "TWLO", name: "Twilio" },
@@ -389,6 +387,7 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
     description: "Aerospace, defense, logistics, machinery, construction, waste",
     category: "gics_sector",
     stocks: [
+      { symbol: "ALLE", name: "Allegion" },
       { symbol: "AME", name: "AMETEK" },
       { symbol: "AMPX", name: "Amprius Technologies" },
       { symbol: "AXON", name: "Axon Enterprise" },
@@ -432,6 +431,7 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "LII", name: "Lennox International" },
       { symbol: "LMT", name: "Lockheed Martin" },
       { symbol: "LUV", name: "Southwest Airlines" },
+      { symbol: "MAS", name: "Masco" },
       { symbol: "MTZ", name: "MasTec" },
       { symbol: "NOC", name: "Northrop Grumman" },
       { symbol: "NSC", name: "Norfolk Southern" },
@@ -443,7 +443,6 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "RKLB", name: "Rocket Lab" },
       { symbol: "RTX", name: "RTX" },
       { symbol: "TDG", name: "TransDigm" },
-      { symbol: "TDY", name: "Teledyne Technologies" },
       { symbol: "TT", name: "Trane Technologies" },
       { symbol: "UAL", name: "United Airlines" },
       { symbol: "UBER", name: "Uber" },
@@ -496,6 +495,7 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "STZ", name: "Constellation Brands" },
       { symbol: "SYY", name: "Sysco" },
       { symbol: "TAP", name: "Molson Coors" },
+      { symbol: "TGT", name: "Target" },
       { symbol: "TSN", name: "Tyson Foods" },
       { symbol: "USFD", name: "US Foods" },
       { symbol: "WMT", name: "Walmart" },
@@ -700,6 +700,7 @@ export const SECTOR_UNIVERSE: SectorDefinition[] = [
       { symbol: "QCOM", name: "Qualcomm" },
       { symbol: "SMCI", name: "Super Micro Computer" },
       { symbol: "STX", name: "Seagate Technology" },
+      { symbol: "TDY", name: "Teledyne Technologies" },
       { symbol: "TRMB", name: "Trimble" },
       { symbol: "TXN", name: "Texas Instruments" },
       { symbol: "WDC", name: "Western Digital" },
@@ -1109,7 +1110,7 @@ export const PRIMARY_SECTOR: Record<string, string> = {
   "TER": "semiconductors", "TSM": "semiconductors", "TXN": "semiconductors",
 
   // → software-cloud
-  "ACN": "software-cloud", "ADBE": "software-cloud", "CRM": "software-cloud", "CSCO": "software-cloud",
+  "ACN": "software-cloud", "ADBE": "software-cloud", "CRM": "software-cloud",
   "DDOG": "software-cloud", "FTNT": "software-cloud", "IBM": "software-cloud", "INTU": "software-cloud",
   "MSFT": "software-cloud", "NOW": "software-cloud", "ORCL": "software-cloud", "PANW": "software-cloud",
   "PLTR": "software-cloud", "S": "software-cloud", "SNOW": "software-cloud",
@@ -1131,16 +1132,16 @@ export const PRIMARY_SECTOR: Record<string, string> = {
   "GOOGL": "communication-services", "META": "communication-services",
 
   // → industrials
-  "AXON": "industrials", "BA": "industrials", "BAH": "industrials",
+  "ALLE": "industrials", "AXON": "industrials", "BA": "industrials", "BAH": "industrials",
   "BLDR": "industrials", "CSX": "industrials", "DAL": "industrials", "FDX": "industrials",
   "GD": "industrials", "GEV": "industrials", "HEI": "industrials", "HII": "industrials",
   "HWM": "industrials", "LDOS": "industrials", "LHX": "industrials", "LMT": "industrials",
-  "LUV": "industrials", "NOC": "industrials", "NSC": "industrials", "ODFL": "industrials",
+  "LUV": "industrials", "MAS": "industrials", "NOC": "industrials", "NSC": "industrials", "ODFL": "industrials",
   "RKLB": "industrials", "RTX": "industrials", "TDG": "industrials", "UAL": "industrials",
   "UNP": "industrials", "UPS": "industrials", "VRT": "industrials",
 
   // → consumer-staples
-  "DG": "consumer-staples", "DLTR": "consumer-staples",
+  "DG": "consumer-staples", "DLTR": "consumer-staples", "TGT": "consumer-staples",
 
   // → energy
   "CCJ": "energy",
@@ -1152,7 +1153,7 @@ export const PRIMARY_SECTOR: Record<string, string> = {
   "FCX": "materials",
 
   // → technology
-  "AAPL": "technology", "ANET": "technology", "CRWV": "technology", "DELL": "technology",
+  "ANET": "technology", "CRWV": "technology", "CSCO": "technology", "DELL": "technology",
   "HPE": "technology", "LITE": "technology", "NBIS": "technology", "SMCI": "technology",
 
   // → space

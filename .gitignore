@@ -56,3 +56,6 @@ nul
 
 # local debug dumps, incl. windows-flattened absolute paths
 *alert-debug.json
+
+# Generated study data — 406MB of fetched bars/features, reproducible from the scripts
+scripts/move-study/data/

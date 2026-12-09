@@ -255,8 +255,12 @@ export function useSectorData() {
   useEffect(() => { fetchData(); return () => { abortRef.current?.abort(); }; }, [fetchData]);
   /* eslint-enable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (document.hidden) return;
-    const interval = setInterval(() => fetchData(true), 10 * 60 * 1000);
+    // The hidden check belongs inside the callbacks, not here: deps are stable,
+    // so an early return on mount registers neither the interval nor the
+    // listener and a tab opened in the background never refreshes until reload.
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchData(true);
+    }, 10 * 60 * 1000);
     const handleVisibility = () => {
       if (!document.hidden) fetchData(true);
     };

@@ -7,6 +7,9 @@
  * which drives the PreRun/STRAT universe buckets, the Tier-2 breadth pool and the rotation
  * x scanner confluence. A name in the wrong basket is wrong in both places at once.
  *
+ * Two passes: the canonical basket (which drives the `sector` column) and then every
+ * other listing (which still votes in that basket's breadth).
+ *
  *   node scripts/audit-sector-assignments.mjs            # report
  *   node scripts/audit-sector-assignments.mjs --json     # raw rows
  *   node scripts/audit-sector-assignments.mjs --all      # include matches
@@ -136,6 +139,32 @@ const EXPECTED_INDUSTRY = [
     why: "The March 2023 GICS restructure moved payment processors out of Information Technology into Financials. Yahoo did not follow.",
   },
 ];
+
+/**
+ * Per-SYMBOL divergences, checked against GICS itself rather than against Yahoo.
+ *
+ * These are not judgement calls about a whole industry, so they are not in
+ * EXPECTED_INDUSTRY: whitelisting "Industrials + Scientific & Technical Instruments" would
+ * also swallow the next instruments name that really is misfiled. Each entry below was
+ * looked up in the S&P 500 GICS table on 2026-09-24 and our basket agrees with GICS.
+ *
+ * `yahoo` is the sector Yahoo reports, so a future reclassification re-opens the question
+ * instead of staying silently suppressed.
+ */
+const EXPECTED_SYMBOL = {
+  BR:   { yahoo: "Technology",             why: "GICS Industrials / Data Processing & Outsourced Services — Yahoo files it as IT Services" },
+  FTV:  { yahoo: "Technology",             why: "GICS Industrials / Industrial Machinery — Yahoo files Fortive as Scientific & Technical Instruments" },
+  LDOS: { yahoo: "Technology",             why: "GICS Industrials / Diversified Support Services — Yahoo files it as IT Services" },
+  UBER: { yahoo: "Technology",             why: "GICS Industrials / Passenger Ground Transportation — Yahoo files it as Application Software" },
+  GRMN: { yahoo: "Technology",             why: "GICS Consumer Discretionary / Consumer Electronics — Yahoo files Garmin as Scientific & Technical Instruments" },
+  NBIS: { yahoo: "Communication Services", why: "Nebius trades as AI cloud infrastructure; Yahoo files the legacy Yandex internet business" },
+  ONDS: { yahoo: "Technology",             why: "Ondas is a drone/defence-networks name, held in ITA by theme rather than by revenue mix" },
+};
+
+function symbolIsExpected(symbol, yahooSector) {
+  const e = EXPECTED_SYMBOL[symbol];
+  return e && e.yahoo === yahooSector ? e : null;
+}
 
 function industryIsExpected(ourParent, industry) {
   if (!industry) return null;
@@ -314,7 +343,7 @@ function main() {
   const checks = [
     ["baskets", baskets.length, 39],
     ["distinct symbols", symbols.length, 567],
-    ["symbols in 2+ baskets", contested.length, 102],
+    ["symbols in 2+ baskets", contested.length, 104],
     ["baskets with an etf", baskets.filter((b) => b.etf).length, 39],
     ["baskets with a category", baskets.filter((b) => b.category).length, 39],
     // Invariants rather than counts, so these do not rot as the universe grows.
@@ -346,7 +375,8 @@ function main() {
 
   fetchProfiles(symbols).then((profiles) => {
     const rows = [];
-    for (const sym of symbols) {
+    for (const sym_ of symbols) {
+      const sym = sym_;
       const b = canonical.get(sym);
       const p = profiles.get(sym) ?? { error: "not fetched" };
       const ourParent = b ? GICS_PARENT[b.id] ?? null : null;
@@ -360,7 +390,8 @@ function main() {
       else {
         const exp = EXPECTED[b.id];
         const ind = industryIsExpected(ourParent, p.industry);
-        verdict = (exp && exp.yahoo.includes(p.sector)) || ind ? "EXPECTED" : "MISMATCH";
+        const sym = symbolIsExpected(sym_, p.sector);
+        verdict = (exp && exp.yahoo.includes(p.sector)) || ind || sym ? "EXPECTED" : "MISMATCH";
       }
 
       rows.push({
@@ -426,6 +457,43 @@ function main() {
         console.log(
           `  ${(basket?.displayName ?? id).padEnd(28)} ${String(list.length).padStart(3)} of ${String(basket?.stocks.length ?? 0).padStart(3)} listed   ` +
             list.map((r) => r.symbol).join(" "),
+        );
+      }
+    }
+
+    /**
+     * Every LISTING, not just the canonical one.
+     *
+     * Breadth is a per-basket percentage, so a name misfiled in a basket that is NOT its
+     * canonical one still votes in that basket's breadth — and the comparison above cannot
+     * see it, because it only ever looks at `canonical.get(sym)`. Theme baskets are skipped:
+     * a cross-sector overlap is the whole point of AIQ, NLR and friends.
+     */
+    const listingRows = [];
+    for (const b of baskets) {
+      const ourP = GICS_PARENT[b.id];
+      if (!ourP || EXPECTED[b.id]) continue;
+      for (const st of b.stocks) {
+        if (canonical.get(st.symbol)?.id === b.id) continue; // reported above
+        const p = profiles.get(st.symbol);
+        if (!p || !p.sector) continue;
+        const theirP = YAHOO_TO_GICS[p.sector] ?? null;
+        if (theirP === null || theirP === ourP) continue;
+        if (industryIsExpected(ourP, p.industry) || symbolIsExpected(st.symbol, p.sector)) continue;
+        listingRows.push({ symbol: st.symbol, basket: b, ourP, sector: p.sector, industry: p.industry });
+      }
+    }
+
+    if (listingRows.length) {
+      console.log(
+        `
+── NON-CANONICAL LISTINGS (${listingRows.length}) — votes in a basket whose GICS parent ` +
+          `it does not share ${"─".repeat(6)}`,
+      );
+      for (const r of listingRows.sort((a, b) => a.basket.id.localeCompare(b.basket.id) || a.symbol.localeCompare(b.symbol))) {
+        console.log(
+          `  ${r.symbol.padEnd(7)}listed in ${r.basket.id.padEnd(24)}(=${r.ourP.padEnd(22)})  ` +
+            `yahoo=${r.sector.padEnd(22)}${r.industry ?? ""}   [canonical: ${canonical.get(r.symbol)?.id ?? "none"}]`,
         );
       }
     }
